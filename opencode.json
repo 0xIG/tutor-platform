@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-4-5",
+  "instructions": ["AGENTS.md"],
+  "permission": {
+    "skill": {
+      "*": "allow"
+    }
+  },
+  "formatter": {
+    "prettier": {
+      "extensions": [".ts", ".html", ".json", ".css", ".md"]
+    }
+  }
+}

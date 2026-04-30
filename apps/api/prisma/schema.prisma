@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         Role       @default(TUTOR)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students   Student[]  @relation("TutorStudents")
+  profile    Student?   @relation("UserProfile")
+  lessons    Lesson[]   @relation("TutorLessons")
+  materials  Material[] @relation("TutorMaterials")
+  homework   Homework[] @relation("TutorHomework")
+}
+
+enum Role {
+  TUTOR
+  STUDENT
+  ADMIN
+}
+
+model Student {
+  id      Int  @id @default(autoincrement())
+  subject String
+  level   String?
+  notes   String?
+
+  tutorId Int
+  userId  Int  @unique
+
+  tutor User @relation("TutorStudents", fields: [tutorId], references: [id])
+  user  User @relation("UserProfile", fields: [userId], references: [id])
+
+  lessons  Lesson[]   @relation("StudentLessons")
+  homework Homework[] @relation("StudentHomeworks")
+  progress Progress?
+
+  createdAt DateTime @default(now())
+}
+
+model Lesson {
+  id       Int          @id @default(autoincrement())
+  title    String
+  dateTime DateTime
+  duration Int
+  status   LessonStatus @default(SCHEDULED)
+  meetingLink String?
+  notes       String?
+
+  tutorId   Int
+  studentId Int
+
+  tutor   User    @relation("TutorLessons", fields: [tutorId], references: [id])
+  student Student @relation("StudentLessons", fields: [studentId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+enum LessonStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+model Material {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  fileUrl     String?
+  subject     String
+  tags        String[]
+
+  tutorId Int
+
+  tutor User @relation("TutorMaterials", fields: [tutorId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Homework {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String?
+  fileUrls    String[]
+  dueDate     DateTime
+  status      HomeworkStatus @default(ASSIGNED)
+  grade       Int?
+  feedback    String?
+
+  tutorId   Int
+  studentId Int
+
+  tutor   User    @relation("TutorHomework", fields: [tutorId], references: [id])
+  student Student @relation("StudentHomeworks", fields: [studentId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+enum HomeworkStatus {
+  ASSIGNED
+  SUBMITTED
+  GRADED
+}
+
+model Progress {
+  id               Int     @id @default(autoincrement())
+  completedLessons Int     @default(0)
+  averageGrade     Float?
+  strengths        String[]
+  weaknesses       String[]
+
+  studentId Int     @unique
+
+  student   Student @relation(fields: [studentId], references: [id])
+
+  updatedAt DateTime @updatedAt
+}
